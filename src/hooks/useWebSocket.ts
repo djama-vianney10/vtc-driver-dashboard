@@ -1,6 +1,4 @@
-// src/hooks/useWebSocket.ts
-
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef } from "react";
 
 interface WebSocketMessage {
   type: string;
@@ -17,14 +15,15 @@ interface UseWebSocketOptions {
   reconnectInterval?: number;
 }
 
-/**
- * Hook personnalisé pour la gestion WebSocket (temps réel simulé)
- * En production, se connecterait à un vrai serveur Socket.io
- */
-export function useWebSocket(url: string, options: UseWebSocketOptions = {}) {
+export function useWebSocket(
+  url: string,
+  options: UseWebSocketOptions = {}
+) {
   const [isConnected, setIsConnected] = useState(false);
-  const [lastMessage, setLastMessage] = useState<WebSocketMessage | null>(null);
+  const [lastMessage, setLastMessage] =
+    useState<WebSocketMessage | null>(null);
   const [error, setError] = useState<Error | null>(null);
+
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const {
@@ -35,79 +34,61 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}) {
     reconnectInterval = 5000,
   } = options;
 
-  // Simuler la connexion
-  const connect = useCallback(() => {
-    console.log('[WebSocket] 🔌 Connecting to:', url);
-    
-    // Simulation de connexion après un court délai
-    setTimeout(() => {
-      setIsConnected(true);
-      setError(null);
-      console.log('[WebSocket] ✅ Connected');
-      onConnect?.();
+  /* =========================
+     Gestion des messages
+     ========================= */
 
-      // Démarrer la simulation de messages entrants
-      startMessageSimulation();
-    }, 1000);
-  }, [url, onConnect]);
+  const handleIncomingMessage = useCallback(
+    (message: WebSocketMessage) => {
+      console.log("[WebSocket] 📥 Message reçu :", message);
+      setLastMessage(message);
+      onMessage?.(message);
+    },
+    [onMessage]
+  );
 
-  // Simuler la déconnexion
-  const disconnect = useCallback(() => {
-    console.log('[WebSocket] 🔌 Disconnecting...');
-    setIsConnected(false);
-    stopMessageSimulation();
-    onDisconnect?.();
-  }, [onDisconnect]);
+  /* =========================
+     Simulation messages
+     ========================= */
 
-  // Envoyer un message (simulation)
-  const sendMessage = useCallback((type: string, data: any) => {
-    if (!isConnected) {
-      console.warn('[WebSocket] ⚠️ Not connected, message not sent');
-      return;
-    }
-
-    console.log('[WebSocket] 📤 Sending:', { type, data });
-    
-    // Simuler une réponse du serveur après un délai
-    setTimeout(() => {
-      const response: WebSocketMessage = {
-        type: `${type}_response`,
-        data: { ...data, status: 'received' },
-        timestamp: new Date(),
-      };
-      handleIncomingMessage(response);
-    }, 500);
-  }, [isConnected]);
-
-  // Gérer les messages entrants
-  const handleIncomingMessage = useCallback((message: WebSocketMessage) => {
-    console.log('[WebSocket] 📥 Message received:', message);
-    setLastMessage(message);
-    onMessage?.(message);
-  }, [onMessage]);
-
-  // Simuler des messages entrants périodiques
   const startMessageSimulation = useCallback(() => {
-    // Simuler un nouveau message toutes les 30 secondes
     intervalRef.current = setInterval(() => {
       const messageTypes = [
-        { type: 'new_ride', data: { rideId: `ride_${Date.now()}`, distance: Math.random() * 10 } },
-        { type: 'ride_update', data: { rideId: 'ride_123', status: 'completed' } },
-        { type: 'payment_update', data: { amount: Math.floor(Math.random() * 5000 + 1000) } },
-        { type: 'notification', data: { title: 'Nouveau message', message: 'Vous avez reçu un message' } },
+        {
+          type: "new_ride",
+          data: {
+            rideId: `ride_${Date.now()}`,
+            distance: Math.random() * 10,
+          },
+        },
+        {
+          type: "ride_update",
+          data: { rideId: "ride_123", status: "completed" },
+        },
+        {
+          type: "payment_update",
+          data: { amount: Math.floor(Math.random() * 5000 + 1000) },
+        },
+        {
+          type: "notification",
+          data: {
+            title: "Nouveau message",
+            message: "Vous avez reçu un message",
+          },
+        },
       ];
 
-      const randomMessage = messageTypes[Math.floor(Math.random() * messageTypes.length)];
-      
-      if (randomMessage) {
-        const message: WebSocketMessage = {
-          type: randomMessage.type,
-          data: randomMessage.data,
-          timestamp: new Date(),
-        };
-        handleIncomingMessage(message);
-      }
-    }, 30000); // Toutes les 30 secondes
+      const randomMessage =
+        messageTypes[Math.floor(Math.random() * messageTypes.length)];
+
+      const message: WebSocketMessage = {
+        type: randomMessage!.type,
+        data: randomMessage!.data,
+        timestamp: new Date(),
+      };
+
+      handleIncomingMessage(message);
+    }, 30000);
   }, [handleIncomingMessage]);
 
   const stopMessageSimulation = useCallback(() => {
@@ -117,7 +98,55 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}) {
     }
   }, []);
 
-  // Connexion automatique au montage
+  /* =========================
+     Connexion / Déconnexion
+     ========================= */
+
+  const connect = useCallback(() => {
+    console.log("[WebSocket] 🔌 Connexion à :", url);
+
+    setTimeout(() => {
+      setIsConnected(true);
+      setError(null);
+      console.log("[WebSocket] ✅ Connecté");
+      onConnect?.();
+      startMessageSimulation();
+    }, 1000);
+  }, [url, onConnect, startMessageSimulation]);
+
+  const disconnect = useCallback(() => {
+    console.log("[WebSocket] 🔌 Déconnexion");
+    setIsConnected(false);
+    stopMessageSimulation();
+    onDisconnect?.();
+  }, [onDisconnect, stopMessageSimulation]);
+
+  const sendMessage = useCallback(
+    (type: string, data: any) => {
+      if (!isConnected) {
+        console.warn("[WebSocket] ⚠️ Non connecté");
+        return;
+      }
+
+      console.log("[WebSocket] 📤 Envoi :", { type, data });
+
+      setTimeout(() => {
+        const response: WebSocketMessage = {
+          type: `${type}_response`,
+          data: { ...data, status: "received" },
+          timestamp: new Date(),
+        };
+        handleIncomingMessage(response);
+      }, 500);
+    },
+    [isConnected, handleIncomingMessage]
+  );
+
+  /* =========================
+     Effets
+     ========================= */
+
+  // Connexion initiale
   useEffect(() => {
     connect();
 
@@ -125,19 +154,21 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}) {
       disconnect();
       stopMessageSimulation();
     };
-  }, []);
+  }, [connect, disconnect, stopMessageSimulation]);
 
-  // Gestion de la reconnexion automatique
+  // Reconnexion automatique
   useEffect(() => {
     if (!isConnected && reconnect && !error) {
-      console.log(`[WebSocket] 🔄 Reconnecting in ${reconnectInterval}ms...`);
-      const timer = setTimeout(() => {
-        connect();
-      }, reconnectInterval);
-
+      const timer = setTimeout(connect, reconnectInterval);
       return () => clearTimeout(timer);
     }
+
+    return undefined;
   }, [isConnected, reconnect, reconnectInterval, error, connect]);
+
+  /* =========================
+     API exposée
+     ========================= */
 
   return {
     isConnected,

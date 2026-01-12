@@ -9,7 +9,7 @@ export const APP_VERSION = '1.0.0';
 
 export const ROUTES = {
   HOME: '/',
-  DASHBOARD: '/dashboard',
+  DASHBOARD: '/dashboard/overview',
   RIDES: '/dashboard/rides',
   EARNINGS: '/dashboard/earnings',
   NOTIFICATIONS: '/dashboard/notifications',

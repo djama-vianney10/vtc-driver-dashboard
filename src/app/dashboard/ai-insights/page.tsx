@@ -37,7 +37,7 @@ import { formatCurrency } from "@/lib/utils";
 
 export default function AIInsightsPage() {
   const { rides, loading: ridesLoading, getStats } = useRides();
-  const { earnings, loading: earningsLoading, getSummary } = useEarnings();
+  const { loading: earningsLoading, getSummary } = useEarnings();
   
   const [insights, setInsights] = useState<AIInsight[]>(MOCK_AI_INSIGHTS);
   const [chatMessages, setChatMessages] = useState<AIChatMessage[]>([
@@ -96,10 +96,16 @@ export default function AIInsightsPage() {
   };
 
   const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setIsRefreshing(false);
-  };
+  setIsRefreshing(true);
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  setInsights([...MOCK_AI_INSIGHTS].sort(() => Math.random() - 0.5));
+
+  setIsRefreshing(false);
+};
+
+
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
@@ -163,6 +169,28 @@ export default function AIInsightsPage() {
           Actualiser
         </Button>
       </div>
+
+    {analysis && (
+  <Card className="p-4 sm:p-6 border-l-4 border-l-indigo-500 bg-indigo-50 dark:bg-indigo-900/20">
+    <div className="flex items-start gap-3">
+      <Brain className="text-indigo-600 dark:text-indigo-400 mt-1" size={22} />
+      <div className="space-y-2">
+        <h3 className="text-sm sm:text-base font-semibold text-indigo-900 dark:text-indigo-300">
+          Analyse IA globale
+        </h3>
+
+        <p className="text-xs sm:text-sm text-indigo-800 dark:text-indigo-400">
+          {analysis.summary}
+        </p>s
+
+        <p className="text-xs sm:text-sm text-indigo-700 dark:text-indigo-300">
+          <strong>Recommandation :</strong> {analysis.recommendations}
+        </p>
+      </div>
+    </div>
+  </Card>
+)}
+
 
       {/* Prédiction de revenus */}
       <Card className="p-4 sm:p-6 bg-gradient-to-br from-blue-500 to-purple-600 text-white">

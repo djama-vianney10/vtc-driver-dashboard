@@ -10,15 +10,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Bell,
   BellOff,
-  Check,
-  Trash2,
-  Filter,
   Search,
   Settings,
   CheckCheck,
 } from "lucide-react";
 import NotificationItem from "./NotificationItem";
-import { cn } from "@/lib/utils";
 
 interface NotificationsCenterProps {
   notifications: Notification[];

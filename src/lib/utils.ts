@@ -80,4 +80,8 @@ export function getTimeAgo(date: string | Date) {
   return "à l’instant";
 }
 
+export const sleep = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+
 

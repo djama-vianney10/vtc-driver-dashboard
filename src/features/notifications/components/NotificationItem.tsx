@@ -7,7 +7,6 @@ import { Notification, NotificationType, NotificationPriority } from "@/types";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-  Bell,
   DollarSign,
   Star,
   AlertTriangle,

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ChatMessage, Conversation } from '@/types';
-import { MOCK_CONVERSATIONS, MOCK_MESSAGES, generateMockMessage, simulateSupportResponse } from '@/services/mock/chat.mock';
+import { MOCK_CONVERSATIONS, MOCK_MESSAGES, simulateSupportResponse } from '@/services/mock/chat.mock';
 import { generateId } from '@/lib/utils';
 
 /**

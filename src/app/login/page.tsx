@@ -17,9 +17,18 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   // Auth désactivée : pas de handleSubmit
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setLoading(true);
+
+  // Simulation requête réseau
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+
+  setLoading(false);
+
+  // Plus tard : redirect / auth réelle
+};
+
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 px-4">

@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 
 export default function SettingsPage() {
-  const [activeSection, setActiveSection] = useState("account");
   const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState({
     email: true,
