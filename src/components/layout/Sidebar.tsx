@@ -60,7 +60,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Header Sidebar */}
         <div className="flex items-center justify-between p-6">
           <h1 className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-            Chauffeur
+            Chauffeur Daniel
           </h1>
 
           {/* Close button (mobile only) */}
